@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Reveal } from './Motion';
 
 const FAQS = [
   {
@@ -34,7 +35,7 @@ export function FaqSection() {
     >
       <div className="max-w-[1200px] mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-4">
+          <Reveal direction="left" className="lg:col-span-4">
             <p className="text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] mb-2">
               Common Questions
             </p>
@@ -44,9 +45,9 @@ export function FaqSection() {
             <p className="mt-3 text-sm leading-relaxed text-[#525866] dark:text-[#9CA3AF]">
               Still have a specific technical or hardware question? Reach out directly on WhatsApp or email.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-8 divide-y divide-[#DCDFE6] dark:divide-[#262A33] border-y border-[#DCDFE6] dark:border-[#262A33]">
+          <Reveal delay={90} className="lg:col-span-8 divide-y divide-[#DCDFE6] dark:divide-[#262A33] border-y border-[#DCDFE6] dark:border-[#262A33]">
             {FAQS.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
@@ -68,14 +69,14 @@ export function FaqSection() {
                     />
                   </button>
                   {isOpen && (
-                    <p className="pb-5 text-sm sm:text-[15px] leading-relaxed text-[#454B57] dark:text-[#B4BBC8] max-w-[65ch]">
+                    <p className="nt-faq-in pb-5 text-sm sm:text-[15px] leading-relaxed text-[#454B57] dark:text-[#B4BBC8] max-w-[65ch]">
                       {item.answer}
                     </p>
                   )}
                 </div>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

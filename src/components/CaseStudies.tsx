@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { CASE_STUDIES, type CaseStudy, type FilterSector } from '../data/content';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Motion';
 
 const SECTOR_FILTERS: FilterSector[] = ['All', 'Manufacturing', 'Supermarkets', 'Enterprise'];
 
@@ -29,7 +30,7 @@ export function CaseStudies({
       className="py-20 lg:py-28 border-b border-[#DCDFE6] dark:border-[#222630]"
     >
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
             <p className="text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] mb-2">
               Selected Case Studies
@@ -65,7 +66,7 @@ export function CaseStudies({
               );
             })}
           </div>
-        </div>
+        </Reveal>
 
         <div
           className={`grid grid-cols-1 gap-6 ${
@@ -76,11 +77,12 @@ export function CaseStudies({
               : 'md:grid-cols-2 lg:grid-cols-3'
           }`}
         >
-          {visibleStudies.map((cs) => (
+          {visibleStudies.map((cs, idx) => (
             <article
-              key={cs.id}
+              key={`${filter}-${cs.id}`}
+              style={{ animationDelay: `${idx * 75}ms` }}
               onClick={() => onSelectCase(cs)}
-              className="group cursor-pointer rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#2D7A00]/60 dark:hover:border-[#A3FF12]/60"
+              className="nt-card-enter nt-card-lift group cursor-pointer rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] overflow-hidden flex flex-col justify-between hover:border-[#2D7A00]/60 dark:hover:border-[#A3FF12]/60"
             >
               <div>
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#1D2027]">
@@ -146,11 +148,11 @@ export function CaseStudies({
           role="dialog"
           aria-modal="true"
           aria-labelledby="case-study-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm"
+          className="nt-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm"
           onClick={() => onSelectCase(null)}
         >
           <div
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#13151A] text-[#111318] dark:text-[#F3F4F6] shadow-2xl"
+            className="nt-modal-panel relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#13151A] text-[#111318] dark:text-[#F3F4F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF]/95 dark:bg-[#13151A]/95 backdrop-blur-sm">

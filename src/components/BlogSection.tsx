@@ -6,6 +6,7 @@ import {
   type FilterBlogCategory,
 } from '../data/content';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Motion';
 
 const BLOG_CATEGORIES: FilterBlogCategory[] = [
   'All',
@@ -39,7 +40,7 @@ export function BlogSection({
       className="py-20 lg:py-28 border-b border-[#DCDFE6] dark:border-[#222630]"
     >
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
             <p className="text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] mb-2">
               Technical Insights
@@ -74,14 +75,15 @@ export function BlogSection({
               );
             })}
           </div>
-        </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Featured article */}
           {featuredPost && (
             <article
+              key={`${category}-${featuredPost.id}`}
               onClick={() => onSelectArticle(featuredPost)}
-              className={`group cursor-pointer rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] overflow-hidden transition-colors hover:border-[#2D7A00]/60 dark:hover:border-[#A3FF12]/60 ${
+              className={`nt-card-enter nt-card-lift group cursor-pointer rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] overflow-hidden hover:border-[#2D7A00]/60 dark:hover:border-[#A3FF12]/60 ${
                 secondaryPosts.length > 0 ? 'lg:col-span-6' : 'lg:col-span-12'
               }`}
             >
@@ -133,11 +135,12 @@ export function BlogSection({
           {/* Secondary typographic list */}
           {secondaryPosts.length > 0 && (
             <div className="lg:col-span-6 divide-y divide-[#DCDFE6] dark:divide-[#262A33] border-y border-[#DCDFE6] dark:border-[#262A33]">
-              {secondaryPosts.map((post) => (
+              {secondaryPosts.map((post, idx) => (
                 <article
-                  key={post.id}
+                  key={`${category}-${post.id}`}
+                  style={{ animationDelay: `${(idx + 1) * 70}ms` }}
                   onClick={() => onSelectArticle(post)}
-                  className="group cursor-pointer py-7 first:pt-6 last:pb-6 flex flex-col gap-2.5"
+                  className="nt-card-enter group cursor-pointer py-7 first:pt-6 last:pb-6 flex flex-col gap-2.5 transition-transform duration-200 hover:translate-x-1"
                 >
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#525866] dark:text-[#9CA3AF]">
                     <span className="font-medium text-[#2D7A00] dark:text-[#A3FF12]">
@@ -183,11 +186,11 @@ export function BlogSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="blog-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm"
+          className="nt-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm"
           onClick={() => onSelectArticle(null)}
         >
           <div
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#13151A] text-[#111318] dark:text-[#F3F4F6] shadow-2xl"
+            className="nt-modal-panel relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#13151A] text-[#111318] dark:text-[#F3F4F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF]/95 dark:bg-[#13151A]/95 backdrop-blur-sm">

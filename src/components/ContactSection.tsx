@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Linkedin, Mail, MessageCircle, ArrowRight } from 'lucide-react';
+import { Reveal } from './Motion';
 
 export interface SubmittedInquiry {
   id: string;
@@ -148,7 +149,7 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
       <div className="max-w-[1200px] mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left column: consulting context */}
-          <div className="lg:col-span-5 space-y-8">
+          <Reveal direction="left" className="lg:col-span-5 space-y-8">
             <div>
               <p className="text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] mb-2">
                 Start a Conversation
@@ -246,13 +247,13 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
                 </li>
               </ul>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right column: minimalist contact form */}
-          <div className="lg:col-span-7">
+          <Reveal delay={100} className="lg:col-span-7">
             <div className="rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] p-6 sm:p-8 lg:p-10">
               {submitted ? (
-                <div className="space-y-6">
+                <div className="nt-card-enter space-y-6">
                   <div className="flex items-start gap-3">
                     <CheckCircle2
                       className="w-6 h-6 text-[#2D7A00] dark:text-[#A3FF12] shrink-0 mt-0.5"
@@ -485,7 +486,7 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
                 </form>
               )}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -11,6 +11,7 @@ import {
   type FilterProductCategory,
   type ProductSample,
 } from '../data/content';
+import { Reveal } from './Motion';
 
 const PRODUCT_CATEGORIES: FilterProductCategory[] = [
   'All',
@@ -57,7 +58,7 @@ export function ProductsSection({
       className="py-20 lg:py-28 border-b border-[#DCDFE6] dark:border-[#222630] bg-[#ECEEF2]/50 dark:bg-[#111318]"
     >
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] mb-2">
               Ready-to-Deploy &amp; Custom Samples
@@ -85,10 +86,10 @@ export function ProductsSection({
               className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-[#CFD4DE] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#15171C] text-[#111318] dark:text-[#F3F4F6] placeholder:text-[#788091] focus:border-[#2D7A00] dark:focus:border-[#A3FF12] transition-colors"
             />
           </div>
-        </div>
+        </Reveal>
 
         {/* Category segmented control + live count */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <Reveal delay={80} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div
             role="tablist"
             aria-label="Filter product samples by category"
@@ -118,7 +119,7 @@ export function ProductsSection({
           <p className="text-xs sm:text-sm text-[#525866] dark:text-[#9CA3AF] tabular-nums">
             Showing {filteredProducts.length} of {PRODUCTS.length} samples
           </p>
-        </div>
+        </Reveal>
 
         {/* Product catalog grid */}
         {filteredProducts.length === 0 ? (
@@ -142,11 +143,12 @@ export function ProductsSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredProducts.map((product) => (
+            {filteredProducts.map((product, idx) => (
               <article
-                key={product.id}
+                key={`${category}-${product.id}`}
+                style={{ animationDelay: `${Math.min(idx * 40, 320)}ms` }}
                 onClick={() => onSelectProduct(product)}
-                className="group cursor-pointer rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] p-6 flex flex-col justify-between transition-colors hover:border-[#2D7A00]/60 dark:hover:border-[#A3FF12]/60"
+                className="nt-card-enter nt-card-lift group cursor-pointer rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] p-6 flex flex-col justify-between hover:border-[#2D7A00]/60 dark:hover:border-[#A3FF12]/60"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 text-xs text-[#525866] dark:text-[#9CA3AF] mb-3">
@@ -208,11 +210,11 @@ export function ProductsSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm"
+          className="nt-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm"
           onClick={() => onSelectProduct(null)}
         >
           <div
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#13151A] text-[#111318] dark:text-[#F3F4F6] shadow-2xl"
+            className="nt-modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#13151A] text-[#111318] dark:text-[#F3F4F6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF]/95 dark:bg-[#13151A]/95 backdrop-blur-sm">

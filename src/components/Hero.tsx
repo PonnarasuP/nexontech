@@ -1,6 +1,7 @@
 import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { HERO_MEDIA, PROOF_METRICS } from '../data/content';
 import { ResilientImage } from './ResilientImage';
+import { CountUp, Reveal } from './Motion';
 
 interface HeroProps {
   theme: 'dark' | 'light';
@@ -15,7 +16,10 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
     >
       <div className="max-w-[1200px] mx-auto px-6">
         {/* Inline hero toolbar: audience note + light/dark mode switch */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8 lg:mb-10">
+        <div
+          style={{ animationDelay: '40ms' }}
+          className="nt-hero-enter flex flex-wrap items-center justify-between gap-4 mb-8 lg:mb-10"
+        >
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] font-medium text-[#525866] dark:text-[#9CA3AF]">
             <span>Embedded QA Consultancy</span>
             <span aria-hidden="true">·</span>
@@ -64,17 +68,26 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between py-2">
             <div>
-              <h1 className="font-display font-bold tracking-tight text-[#111318] dark:text-[#F5F7FA] leading-[1.06] text-[clamp(2.25rem,4vw,3.65rem)] max-w-xl">
+              <h1
+                style={{ animationDelay: '100ms' }}
+                className="nt-hero-enter font-display font-bold tracking-tight text-[#111318] dark:text-[#F5F7FA] leading-[1.06] text-[clamp(2.25rem,4vw,3.65rem)] max-w-xl"
+              >
                 Precision automation for embedded labs, factory floors, and retail ops.
               </h1>
-              <p className="mt-6 text-base lg:text-[17px] leading-[1.65] text-[#454B57] dark:text-[#A9B0BE] max-w-[56ch]">
+              <p
+                style={{ animationDelay: '180ms' }}
+                className="nt-hero-enter mt-6 text-base lg:text-[17px] leading-[1.65] text-[#454B57] dark:text-[#A9B0BE] max-w-[56ch]"
+              >
                 We architect deterministic embedded software test rigs, modular Python and Robot
                 Framework suites, and zero-touch Excel pipelines that replace manual QA bottlenecks
                 with repeatable, audit-ready workflows.
               </p>
             </div>
 
-            <div className="mt-9 flex flex-wrap items-center gap-5">
+            <div
+              style={{ animationDelay: '260ms' }}
+              className="nt-hero-enter mt-9 flex flex-wrap items-center gap-5"
+            >
               <a
                 href="#contact"
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
@@ -91,13 +104,16 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-6 min-h-[280px] sm:min-h-[340px] lg:min-h-[420px]">
-            <div className="relative h-full w-full overflow-hidden rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#15171C]">
+          <div
+            style={{ animationDelay: '160ms' }}
+            className="nt-hero-media lg:col-span-6 min-h-[280px] sm:min-h-[340px] lg:min-h-[420px]"
+          >
+            <div className="group relative h-full w-full overflow-hidden rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#15171C]">
               <ResilientImage
                 src={HERO_MEDIA.src}
                 alt={HERO_MEDIA.alt}
                 fallbackLabel="Embedded Hardware-in-the-Loop Automation Lab"
-                className="w-full h-full object-cover object-center lg:h-full"
+                className="w-full h-full object-cover object-center lg:h-full transition-transform duration-700 ease-out group-hover:scale-[1.025]"
               />
               <div
                 aria-hidden="true"
@@ -117,15 +133,15 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
 
         {/* Full-width 4-column proof strip directly below hero split */}
         <div className="mt-12 lg:mt-14 pt-8 border-t border-[#DCDFE6] dark:border-[#222630] grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {PROOF_METRICS.map((item) => (
-            <div key={item.label} className="space-y-1.5">
+          {PROOF_METRICS.map((item, idx) => (
+            <Reveal key={item.label} delay={idx * 70} className="space-y-1.5">
               <div className="font-display font-bold text-3xl lg:text-[2.15rem] tracking-tight tabular-nums text-[#111318] dark:text-[#F5F7FA]">
-                {item.value}
+                <CountUp value={item.value} />
               </div>
               <p className="text-sm text-[#525866] dark:text-[#9CA3AF] leading-snug max-w-[22ch]">
                 {item.label}
               </p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

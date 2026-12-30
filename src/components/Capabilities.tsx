@@ -1,11 +1,12 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CAPABILITIES } from '../data/content';
+import { Reveal } from './Motion';
 
 export function Capabilities() {
   return (
     <section id="capabilities" className="py-20 lg:py-28 border-b border-[#DCDFE6] dark:border-[#222630]">
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-14">
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-14">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] mb-2">
               Core Engineering Practice
@@ -17,7 +18,7 @@ export function Capabilities() {
           <p className="text-sm sm:text-[15px] text-[#525866] dark:text-[#9CA3AF] max-w-sm leading-relaxed">
             Every engagement delivers version-controlled source code, clear operator guides, and measurable time savings within the first milestone.
           </p>
-        </div>
+        </Reveal>
 
         {/* Asymmetric bento grid: col-span-7 / col-span-5 on desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -25,10 +26,10 @@ export function Capabilities() {
             const colSpan =
               idx === 0 || idx === 3 ? 'lg:col-span-7' : 'lg:col-span-5';
             return (
-              <article
-                key={cap.index}
-                className={`${colSpan} rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] p-6 sm:p-8 flex flex-col justify-between transition-colors hover:border-[#B6BCC8] dark:hover:border-[#39404E]`}
-              >
+              <Reveal key={cap.index} delay={idx * 75} className={colSpan}>
+                <article
+                  className="h-full nt-card-lift rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] p-6 sm:p-8 flex flex-col justify-between hover:border-[#B6BCC8] dark:hover:border-[#39404E]"
+                >
                 <div>
                   <div className="flex items-baseline justify-between gap-4 mb-4">
                     <span className="font-mono text-sm font-medium tabular-nums text-[#2D7A00] dark:text-[#A3FF12]">
@@ -76,7 +77,8 @@ export function Capabilities() {
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </div>
-              </article>
+                </article>
+              </Reveal>
             );
           })}
         </div>

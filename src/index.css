@@ -40,12 +40,131 @@
   }
 }
 
+@keyframes ntFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ntHeroMedia {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ntModalBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ntModalPanel {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ntFaqIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nt-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 580ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.nt-reveal[data-direction='left'] {
+  transform: translate3d(-18px, 0, 0);
+}
+
+.nt-reveal[data-direction='right'] {
+  transform: translate3d(18px, 0, 0);
+}
+
+.nt-reveal[data-direction='scale'] {
+  transform: translate3d(0, 14px, 0) scale(0.98);
+}
+
+.nt-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.nt-hero-enter {
+  animation: ntFadeRise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nt-hero-media {
+  animation: ntHeroMedia 780ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nt-card-enter {
+  animation: ntFadeRise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nt-card-lift {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nt-card-lift:hover {
+  transform: translate3d(0, -3px, 0);
+}
+
+.nt-modal-backdrop {
+  animation: ntModalBackdrop 180ms ease-out both;
+}
+
+.nt-modal-panel {
+  animation: ntModalPanel 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nt-faq-in {
+  animation: ntFaqIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .nt-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

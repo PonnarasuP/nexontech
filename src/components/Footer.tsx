@@ -1,4 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import { Reveal } from './Motion';
 
 interface FooterProps {
   theme: 'dark' | 'light';
@@ -8,14 +10,15 @@ interface FooterProps {
 export function Footer({ theme, onToggleTheme }: FooterProps) {
   return (
     <footer className="border-t border-[#DCDFE6] dark:border-[#222630] bg-[#F4F5F7] dark:bg-[#0E0F12] py-12">
-      <div className="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
+      <Reveal className="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <a
               href="#top"
-              className="font-display text-xl font-bold tracking-tight text-[#111318] dark:text-[#F5F7FA]"
+              aria-label="NexonTech Solutions Home"
+              className="inline-flex items-center hover:opacity-90 transition-opacity"
             >
-              NexonTech Solutions
+              <BrandLogo size="md" showSuffix />
             </a>
             <p className="mt-1.5 text-sm text-[#525866] dark:text-[#9CA3AF]">
               Embedded SW automation testing, scalable test frameworks, and Excel workflow automation.
@@ -95,7 +98,7 @@ export function Footer({ theme, onToggleTheme }: FooterProps) {
             )}
           </button>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }

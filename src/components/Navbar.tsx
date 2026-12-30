@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import { ScrollProgressBar } from './Motion';
 
 const NAV_LINKS = [
   { label: 'Capabilities', href: '#capabilities' },
@@ -18,13 +20,15 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#DCDFE6] dark:border-[#242832] bg-[#F4F5F7]/92 dark:bg-[#0E0F12]/92 backdrop-blur-md">
+      <ScrollProgressBar />
       <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-element brand wordmark */}
+        {/* Zone 1: Brand logomark + wordmark */}
         <a
           href="#top"
-          className="font-display text-xl font-bold tracking-tight text-[#111318] dark:text-[#F3F4F6] whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity"
+          aria-label="NexonTech Home"
+          className="inline-flex items-center whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
         >
-          NexonTech
+          <BrandLogo />
         </a>
 
         {/* Zone 2: 5 concise single-line text links */}
@@ -67,7 +71,7 @@ export function Navbar() {
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#DCDFE6] dark:border-[#242832] bg-[#F4F5F7] dark:bg-[#0E0F12] px-6 py-4 flex flex-col gap-1"
+          className="nt-faq-in md:hidden border-t border-[#DCDFE6] dark:border-[#242832] bg-[#F4F5F7] dark:bg-[#0E0F12] px-6 py-4 flex flex-col gap-1"
         >
           {NAV_LINKS.map((link) => (
             <a
