@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Capabilities } from './components/Capabilities';
@@ -15,9 +15,12 @@ import { BlogSection } from './components/BlogSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { EnquiryPopup } from './components/EnquiryPopup';
+import { ChatbotWidget } from './components/ChatbotWidget';
 import type { BlogArticle, CaseStudy, ProductSample } from './data/content';
 
 type Theme = 'dark' | 'light';
+const POPUP_DISMISSED_KEY = 'nexontech-enquiry-dismissed';
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => {
@@ -32,12 +35,19 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<ProductSample | null>(null);
   const [selectedCase, setSelectedCase] = useState<CaseStudy | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<BlogArticle | null>(null);
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [contactPrefill, setContactPrefill] = useState<{
     sector: string;
     context: string;
     focus?: string;
     isProduct?: boolean;
   } | null>(null);
+
+  const anyOtherOverlayRef = useRef(false);
+  anyOtherOverlayRef.current = Boolean(
+    selectedProduct || selectedCase || selectedArticle || chatOpen
+  );
 
   useEffect(() => {
     const root = document.documentElement;
@@ -53,28 +63,83 @@ export default function App() {
     }
   }, [theme]);
 
-  // Close active modal on Escape key and lock background scrolling
+  // Display floating enquiry popup after 10 seconds once per session
   useEffect(() => {
-    const isModalOpen = Boolean(selectedProduct || selectedCase || selectedArticle);
-    if (!isModalOpen) return;
+    try {
+      if (sessionStorage.getItem(POPUP_DISMISSED_KEY) === '1') return;
+    } catch {
+      // Ignore storage errors
+    }
+
+    let retryTimer: number | undefined;
+
+    const tryShow = () => {
+      if (anyOtherOverlayRef.current) {
+        retryTimer = window.setTimeout(tryShow, 2500);
+        return;
+      }
+      setEnquiryOpen(true);
+    };
+
+    const initialTimer = window.setTimeout(tryShow, 10000);
+
+    return () => {
+      window.clearTimeout(initialTimer);
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+    };
+  }, []);
+
+  // Close active modal/popup/chat on Escape key and lock background scrolling for modals
+  useEffect(() => {
+    const isModalOpen = Boolean(
+      selectedProduct || selectedCase || selectedArticle || enquiryOpen
+    );
+    if (!isModalOpen && !chatOpen) return;
 
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (isModalOpen) {
+      document.body.style.overflow = 'hidden';
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedProduct(null);
         setSelectedCase(null);
         setSelectedArticle(null);
+        if (enquiryOpen) {
+          setEnquiryOpen(false);
+          try {
+            sessionStorage.setItem(POPUP_DISMISSED_KEY, '1');
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        setChatOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      if (isModalOpen) {
+        document.body.style.overflow = prevOverflow;
+      }
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selectedProduct, selectedCase, selectedArticle]);
+  }, [selectedProduct, selectedCase, selectedArticle, enquiryOpen, chatOpen]);
+
+  const handleCloseEnquiry = useCallback(() => {
+    setEnquiryOpen(false);
+    try {
+      sessionStorage.setItem(POPUP_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleOpenEnquiry = useCallback(() => {
+    setChatOpen(false);
+    setEnquiryOpen(true);
+  }, []);
 
   const handleRequestSimilar = useCallback((sector: string, title: string) => {
     setContactPrefill({ sector, context: title });
@@ -132,6 +197,14 @@ export default function App() {
         />
       </main>
       <Footer theme={theme} onToggleTheme={handleToggleTheme} />
+
+      <EnquiryPopup open={enquiryOpen} onClose={handleCloseEnquiry} />
+      <ChatbotWidget
+        open={chatOpen}
+        onToggle={setChatOpen}
+        onOpenProduct={setSelectedProduct}
+        onOpenEnquiry={handleOpenEnquiry}
+      />
     </div>
   );
 }
