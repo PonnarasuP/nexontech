@@ -5,6 +5,21 @@ interface SnowfallOverlayProps {
   theme: 'dark' | 'light';
 }
 
+interface ColorStop {
+  dark: string;
+  light: string;
+}
+
+const SNOW_COLORS: ColorStop[] = [
+  { dark: '253, 224, 71', light: '202, 138, 4' },   // warm gold
+  { dark: '163, 255, 18', light: '77, 158, 0' },    // festive lime
+  { dark: '251, 113, 133', light: '225, 29, 72' },  // soft ruby
+  { dark: '96, 165, 250', light: '37, 99, 235' },   // icy blue
+  { dark: '253, 186, 116', light: '217, 119, 6' },  // warm amber
+  { dark: '196, 181, 253', light: '124, 58, 237' }, // soft lavender
+  { dark: '255, 255, 255', light: '100, 140, 186' }, // classic snow accent
+];
+
 interface Snowflake {
   x: number;
   y: number;
@@ -16,22 +31,28 @@ interface Snowflake {
   swayFreq: number;
   phase: number;
   opacity: number;
+  twinkleSpeed: number;
+  twinklePhase: number;
+  color: ColorStop;
 }
 
 function createFlake(width: number, height: number, scatterY: boolean): Snowflake {
   const depth = 0.28 + Math.random() * 0.72;
-  const radius = 0.9 + depth * 2.8;
+  const radius = 1.0 + depth * 2.9;
   return {
     x: Math.random() * width,
     y: scatterY ? Math.random() * height : -12 - Math.random() * 40,
     radius,
     depth,
-    speedY: 18 + depth * 48 + Math.random() * 14,
+    speedY: 18 + depth * 46 + Math.random() * 14,
     driftSpeed: (Math.random() - 0.5) * 14 * depth,
     swayAmp: 12 + depth * 22 + Math.random() * 10,
     swayFreq: 0.45 + Math.random() * 0.75,
     phase: Math.random() * Math.PI * 2,
-    opacity: 0.22 + depth * 0.52,
+    opacity: 0.26 + depth * 0.52,
+    twinkleSpeed: 1.4 + Math.random() * 1.8, // gentle slow twinkle
+    twinklePhase: Math.random() * Math.PI * 2,
+    color: SNOW_COLORS[Math.floor(Math.random() * SNOW_COLORS.length)],
   };
 }
 
@@ -113,28 +134,28 @@ export function SnowfallOverlay({ active, theme }: SnowfallOverlayProps) {
             continue;
           }
 
-          const alpha = isDark ? f.opacity : f.opacity * 0.65;
+          // Mild blinking/twinkle oscillating gently between 0.38 and 1.0 of base opacity
+          const twinkle = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(elapsed * f.twinkleSpeed + f.twinklePhase));
+          const baseAlpha = isDark ? f.opacity : f.opacity * 0.58;
+          const alpha = baseAlpha * twinkle;
+          const rgb = isDark ? f.color.dark : f.color.light;
+
+          const glowRadius = f.radius * (1.35 + twinkle * 0.45);
           const grad = ctx.createRadialGradient(
             f.x,
             f.y,
             0,
             f.x,
             f.y,
-            f.radius * 1.45
+            glowRadius
           );
-          if (isDark) {
-            grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-            grad.addColorStop(0.55, `rgba(226, 238, 255, ${alpha * 0.65})`);
-            grad.addColorStop(1, 'rgba(226, 238, 255, 0)');
-          } else {
-            grad.addColorStop(0, `rgba(148, 179, 214, ${alpha * 0.9})`);
-            grad.addColorStop(0.55, `rgba(191, 219, 254, ${alpha * 0.55})`);
-            grad.addColorStop(1, 'rgba(191, 219, 254, 0)');
-          }
+          grad.addColorStop(0, `rgba(${isDark ? '255, 255, 255' : rgb}, ${alpha})`);
+          grad.addColorStop(0.4, `rgba(${rgb}, ${alpha * 0.85})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
 
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius * 1.45, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, glowRadius, 0, Math.PI * 2);
           ctx.fill();
         }
       }
