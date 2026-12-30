@@ -2,7 +2,7 @@ import { PRODUCTS, type ProductSample } from '../data/content';
 
 export interface ChatAction {
   label: string;
-  type: 'whatsapp' | 'email' | 'linkedin' | 'scroll' | 'product' | 'enquiry';
+  type: 'whatsapp' | 'email' | 'linkedin' | 'scroll' | 'product' | 'enquiry' | 'brochure';
   target: string;
 }
 
@@ -24,9 +24,10 @@ export const QUICK_PROMPTS = [
 export const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   sender: 'bot',
-  text: 'Hi! I am the NexonTech assistant. Ask me about our embedded SW testing, Excel automation, billing software, trading bots, or how to book a free demo.',
+  text: 'Hi! I am the NexonTech assistant. Ask me about our embedded SW testing, HIL/SIL diagram, savings calculator, company brochure, billing software, or how to book a free demo slot.',
   actions: [
     { label: 'Ask for Free Demo', type: 'enquiry', target: 'popup' },
+    { label: 'Download Brochure', type: 'brochure', target: 'open' },
     { label: 'Browse 16 Products', type: 'scroll', target: 'products' },
   ],
 };
@@ -49,6 +50,62 @@ export function generateBotReply(rawInput: string): ChatMessage {
   const q = rawInput.trim().toLowerCase();
   const id = `bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
+  // Brochure / PDF / Catalog
+  if (/(brochure|pdf|catalog|catalogue|download|deck|company profile)/.test(q)) {
+    return {
+      id,
+      sender: 'bot',
+      text: 'You can preview, print as an A4 PDF, or download our standalone NexonTech Solutions company brochure with all 4 capabilities, 16 MSME solutions, and Coimbatore contact info.',
+      actions: [
+        { label: 'Open Company Brochure', type: 'brochure', target: 'open' },
+        { label: 'Ask for Free Demo', type: 'enquiry', target: 'popup' },
+      ],
+    };
+  }
+
+  // Savings Calculator / Time Saved
+  if (/(calculator|calculate|save|saving|savings|hours|roi|estimate)/.test(q)) {
+    return {
+      id,
+      sender: 'bot',
+      text: 'Try our interactive Time & Savings Calculator to estimate monthly and annual hours recovered across Excel, GST billing, embedded testing, or trading workflows.',
+      actions: [
+        { label: 'Open Savings Calculator', type: 'scroll', target: 'calculator' },
+        { label: 'Ask for Free Demo', type: 'enquiry', target: 'popup' },
+      ],
+    };
+  }
+
+  // Student Internship Program
+  if (/(intern|internship|student|college|fresher|training|interview|campus|final year)/.test(q)) {
+    return {
+      id,
+      sender: 'bot',
+      text: 'Students can register directly in our Internship Program section for hands-on tracks in embedded SW & HIL/SIL testing, Python frameworks, Excel & web automation, or display/signal monitoring. Shortlisted candidates receive an IST interview call.',
+      actions: [
+        { label: 'Register for Internship', type: 'scroll', target: 'internships' },
+        {
+          label: 'Ask on WhatsApp',
+          type: 'whatsapp',
+          target: 'Hello NexonTech, I am a student interested in the Internship Program and interview schedule.',
+        },
+      ],
+    };
+  }
+
+  // Pipeline Diagram / Slot Picker
+  if (/(pipeline|diagram|workflow|architecture|slot|book|schedule|calendar|time window)/.test(q)) {
+    return {
+      id,
+      sender: 'bot',
+      text: 'You can inspect our interactive HIL & SIL Pipeline Diagram stage-by-stage or pick an IST time slot to book a free demo directly on WhatsApp.',
+      actions: [
+        { label: 'View HIL/SIL Pipeline', type: 'scroll', target: 'pipeline' },
+        { label: 'Pick WhatsApp Demo Slot', type: 'scroll', target: 'contact' },
+      ],
+    };
+  }
+
   // Pricing / Cost / Rollout / Free Demo
   if (/(price|pricing|cost|rate|budget|charge|fee|how much|timeline|rollout|duration|days|weeks|quote|demo)/.test(q)) {
     return {
@@ -57,6 +114,7 @@ export function generateBotReply(rawInput: string): ChatMessage {
       text: 'Pricing and rollout depend on your exact workflow size, integrations, and hardware setup—so we do not list fixed prices. Ask for a free demo and we will walk you through the right solution and share a tailored quote.',
       actions: [
         { label: 'Open Enquiry Form', type: 'enquiry', target: 'popup' },
+        { label: 'Pick WhatsApp Demo Slot', type: 'scroll', target: 'contact' },
         {
           label: 'Ask for Free Demo on WhatsApp',
           type: 'whatsapp',
@@ -89,7 +147,7 @@ export function generateBotReply(rawInput: string): ChatMessage {
     return {
       id,
       sender: 'bot',
-      text: 'NexonTech Solutions is led by Ponnarasu Periyasamy, Software Test Architect based in Coimbatore with 15+ years of embedded, validation, and engineering automation experience (B.E. ECE, Mepco Schlenk Engineering College). Visit his LinkedIn profile to review his full career history.',
+      text: 'NexonTech Solutions is led by Ponnarasu Periyasamy, Architect based in Coimbatore with 18 years of embedded, validation, and engineering automation experience (B.E. ECE, Mepco Schlenk Engineering College). Visit his LinkedIn profile to review his full career history.',
       actions: [
         {
           label: 'View LinkedIn Profile',
@@ -116,7 +174,7 @@ export function generateBotReply(rawInput: string): ChatMessage {
       ids: ['nse-bse-algo-bridge', 'intraday-stock-screener', 'options-strategy-backtester', 'portfolio-capital-gains-tax'],
     },
     {
-      regex: /(embedded|hil|sil|canoe|capl|vteststudio|ni daq|ecu|firmware|flasher|pytest|robot|can\b|lin\b|uart|spi|oee|plc|modbus|downtime|manufacturing|plant)/,
+      regex: /(embedded|hil|sil|canoe|capl|vteststudio|ni daq|ecu|firmware|flasher|pytest|robot|can\b|lin\b|someip|some\/ip|rs232|jtag|spi\b|uart|display|signal|monitor|webpage|web page|selenium|playwright|browser|oee|plc|modbus|downtime|manufacturing|plant)/,
       ids: ['embedded-firmware-auto-flasher', 'pytest-hil-harness', 'machine-oee-downtime-logger'],
     },
   ];
@@ -126,6 +184,24 @@ export function generateBotReply(rawInput: string): ChatMessage {
     const hay = `${p.name} ${p.summary} ${p.stack} ${p.target}`.toLowerCase();
     return q.length >= 4 && q.split(/\s+/).some((w) => w.length >= 4 && hay.includes(w));
   });
+
+  // Direct answer for embedded interfaces, display/signal monitoring, or web automation
+  if (/(someip|some\/ip|rs232|jtag|spi\b|interface|display monitor|signal monitor|web page|webpage|browser|selenium|playwright)/.test(q)) {
+    return {
+      id,
+      sender: 'bot',
+      text: 'We provide hands-on automation expertise across CAN, LIN, SOME/IP, RS232, JTAG, SPI, and all embedded interfaces—along with display monitoring & automation, signal monitoring & automation, Excel automation, and web page automation.',
+      actions: [
+        { label: 'View HIL/SIL Pipeline', type: 'scroll', target: 'pipeline' },
+        { label: 'Ask for Free Demo', type: 'enquiry', target: 'popup' },
+        {
+          label: 'Discuss on WhatsApp',
+          type: 'whatsapp',
+          target: 'Hello NexonTech, I would like to discuss automation for embedded interfaces, monitoring, Excel, or web workflows.',
+        },
+      ],
+    };
+  }
 
   for (const group of productKeywordMap) {
     if (group.regex.test(q)) {

@@ -3,7 +3,22 @@ import { CountUp, Reveal } from './Motion';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/ponnarasu-periyasamy-4b3b7145/';
 
+const EMBEDDED_INTERFACES = [
+  'CAN',
+  'LIN',
+  'SOME/IP',
+  'RS232',
+  'JTAG',
+  'SPI',
+  'UART',
+  'All Embedded Interfaces',
+];
+
 const CORE_SKILLS = [
+  'Display Monitoring & Automation',
+  'Signal Monitoring & Automation',
+  'Excel Automation',
+  'Web Page Automation',
   'Python Automation',
   'CANoe',
   'CAPL',
@@ -11,8 +26,7 @@ const CORE_SKILLS = [
   'NI DAQ',
   'Automotive Test & Validation',
   'Test Planning',
-  'Engineering Automation',
-  'Excel & MSME Automation',
+  'MSME Software Automation',
 ];
 
 export function FounderProfile() {
@@ -30,13 +44,12 @@ export function FounderProfile() {
             {/* Left column: identity, quick stats, education */}
             <div className="lg:col-span-5 space-y-6">
               <div className="flex items-start gap-5">
-                <div
-                  aria-hidden="true"
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border border-[#DCDFE6] dark:border-[#2E3441] bg-[#ECEEF2] dark:bg-[#0E0F12] flex items-center justify-center shrink-0"
-                >
-                  <span className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[#111318] dark:text-[#A3FF12]">
-                    PP
-                  </span>
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#DCDFE6] dark:border-[#2E3441] bg-[#ECEEF2] dark:bg-[#0E0F12] overflow-hidden shrink-0">
+                  <img
+                    src="/assets/aistudio/1517418900476_32d5973b.jfif"
+                    alt="Ponnarasu Periyasamy, Founder and Architect at NexonTech Solutions"
+                    className="w-full h-full object-cover object-top"
+                  />
                 </div>
 
                 <div>
@@ -56,7 +69,7 @@ export function FounderProfile() {
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-[#ECEEF2] dark:border-[#222630]">
                 <div>
                   <div className="font-display font-bold text-2xl tabular-nums text-[#111318] dark:text-[#F5F7FA]">
-                    <CountUp value="15+ yrs" />
+                    <CountUp value="18 yrs" />
                   </div>
                   <div className="text-xs text-[#525866] dark:text-[#9CA3AF]">
                     Embedded &amp; automation experience
@@ -92,20 +105,31 @@ export function FounderProfile() {
             {/* Right column: overview, core specializations, LinkedIn CTA */}
             <div className="lg:col-span-7 space-y-6">
               <p className="text-[15px] sm:text-base leading-[1.72] text-[#3F4552] dark:text-[#CBD2DF] max-w-[65ch]">
-                Software Test Architect with 15+ years of automotive, embedded validation, and engineering automation experience. I help engineering teams, manufacturing plants, and MSMEs simplify complex workflows through Python automation, scalable test frameworks, and practical custom software solutions.
+                Architect with 18 years of automotive, embedded validation, and engineering automation experience. I help engineering teams, manufacturing plants, and MSMEs simplify complex workflows through Python automation, scalable test frameworks, and practical custom software solutions.
               </p>
 
               <p className="text-sm leading-relaxed text-[#525866] dark:text-[#9CA3AF] max-w-[65ch]">
                 Interested in viewing my full professional background and experience? Visit my LinkedIn profile directly using the button below.
               </p>
 
-              <div className="pt-5 border-t border-[#ECEEF2] dark:border-[#222630]">
-                <h3 className="text-xs font-medium text-[#525866] dark:text-[#9CA3AF] mb-2">
-                  Verified Tools &amp; Engineering Specializations
-                </h3>
-                <p className="text-sm font-medium text-[#111318] dark:text-[#E5E7EB] leading-relaxed">
-                  {CORE_SKILLS.join(' · ')}
-                </p>
+              <div className="pt-5 border-t border-[#ECEEF2] dark:border-[#222630] space-y-4">
+                <div>
+                  <h3 className="text-xs font-medium text-[#525866] dark:text-[#9CA3AF] mb-1.5">
+                    Embedded Interface Expertise
+                  </h3>
+                  <p className="font-mono text-xs sm:text-sm font-medium text-[#2D7A00] dark:text-[#A3FF12] leading-relaxed">
+                    {EMBEDDED_INTERFACES.join(' · ')}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-medium text-[#525866] dark:text-[#9CA3AF] mb-1.5">
+                    Automation Domains &amp; Tools
+                  </h3>
+                  <p className="text-sm font-medium text-[#111318] dark:text-[#E5E7EB] leading-relaxed">
+                    {CORE_SKILLS.join(' · ')}
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">

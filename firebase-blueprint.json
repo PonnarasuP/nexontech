@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer demo or automation consultation enquiry submitted via the website contact form or floating popup.",
+      "type": "object",
+      "properties": {
+        "refCode": {
+          "type": "string",
+          "description": "Human-readable inquiry reference code displayed to the visitor.",
+          "minLength": 9,
+          "maxLength": 16,
+          "pattern": "^NT-[0-9]{6}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the person submitting the enquiry.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contact": {
+          "type": "string",
+          "description": "Work email address or WhatsApp phone number for follow-up.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "company": {
+          "type": "string",
+          "description": "Company, plant, or store name (defaults to Quick Enquiry from the popup).",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "sector": {
+          "type": "string",
+          "description": "Industry sector selected by the visitor.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "focus": {
+          "type": "string",
+          "description": "Primary automation area or product requirement.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Brief summary of the automation workflow or demo request.",
+          "minLength": 8,
+          "maxLength": 2000
+        },
+        "source": {
+          "type": "string",
+          "description": "Form surface that captured the enquiry.",
+          "enum": ["contact_form", "enquiry_popup"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Workflow review status managed exclusively by the site owner.",
+          "enum": ["new", "reviewed", "contacted", "closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned submission timestamp."
+        }
+      },
+      "required": [
+        "refCode",
+        "name",
+        "contact",
+        "company",
+        "sector",
+        "focus",
+        "message",
+        "source",
+        "status",
+        "createdAt"
+      ]
+    },
+    "InternshipApplication": {
+      "title": "InternshipApplication",
+      "description": "Student internship program registration for interview shortlisting and track placement.",
+      "type": "object",
+      "properties": {
+        "refCode": {
+          "type": "string",
+          "description": "Human-readable internship registration reference code.",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^INT-[0-9]{6}$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the student applicant.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "description": "Student email address for interview invites.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "description": "WhatsApp or mobile number for interview coordination.",
+          "minLength": 8,
+          "maxLength": 24
+        },
+        "college": {
+          "type": "string",
+          "description": "College, university, or polytechnic name.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "degree": {
+          "type": "string",
+          "description": "Degree and branch (e.g. B.E. ECE, B.Tech IT, MCA).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "graduationYear": {
+          "type": "string",
+          "description": "Expected graduation year.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^20[2-3][0-9]$"
+        },
+        "track": {
+          "type": "string",
+          "description": "Selected internship engineering track.",
+          "enum": [
+            "Embedded SW & HIL/SIL Testing",
+            "Python & Test Frameworks",
+            "Excel & Web Workflow Automation",
+            "Display & Signal Monitoring"
+          ]
+        },
+        "skills": {
+          "type": "string",
+          "description": "Brief list of languages, interfaces, or tools the student knows.",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "interviewWindow": {
+          "type": "string",
+          "description": "Preferred IST interview time window.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "description": "Optional GitHub or LinkedIn URL.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional brief note on mini-projects or learning goals.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Interview pipeline status managed exclusively by the site owner.",
+          "enum": [
+            "registered",
+            "interview_scheduled",
+            "interviewed",
+            "selected",
+            "closed"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned registration timestamp."
+        }
+      },
+      "required": [
+        "refCode",
+        "fullName",
+        "email",
+        "phone",
+        "college",
+        "degree",
+        "graduationYear",
+        "track",
+        "skills",
+        "interviewWindow",
+        "portfolioUrl",
+        "note",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Enquiry"
+      },
+      "description": "Write-only public intake collection for customer enquiries. Reads, listing, updates, and deletions are restricted exclusively to the verified site owner."
+    },
+    "/internships/{applicationId}": {
+      "schema": {
+        "$ref": "#/entities/InternshipApplication"
+      },
+      "description": "Write-only public intake collection for student internship registrations. PII is isolated strictly to the verified site owner."
+    }
+  }
+}

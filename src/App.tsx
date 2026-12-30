@@ -7,16 +7,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Capabilities } from './components/Capabilities';
+import { HilPipelineDiagram } from './components/HilPipelineDiagram';
 import { ProductsSection } from './components/ProductsSection';
+import { SavingsCalculator } from './components/SavingsCalculator';
 import { CaseStudies } from './components/CaseStudies';
 import { Testimonials } from './components/Testimonials';
 import { FounderProfile } from './components/FounderProfile';
+import { InternshipSection } from './components/InternshipSection';
 import { BlogSection } from './components/BlogSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { EnquiryPopup } from './components/EnquiryPopup';
 import { ChatbotWidget } from './components/ChatbotWidget';
+import { BrochureModal } from './components/BrochureModal';
 import type { BlogArticle, CaseStudy, ProductSample } from './data/content';
 
 type Theme = 'dark' | 'light';
@@ -35,6 +39,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<ProductSample | null>(null);
   const [selectedCase, setSelectedCase] = useState<CaseStudy | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<BlogArticle | null>(null);
+  const [brochureOpen, setBrochureOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [contactPrefill, setContactPrefill] = useState<{
@@ -42,11 +47,12 @@ export default function App() {
     context: string;
     focus?: string;
     isProduct?: boolean;
+    customMessage?: string;
   } | null>(null);
 
   const anyOtherOverlayRef = useRef(false);
   anyOtherOverlayRef.current = Boolean(
-    selectedProduct || selectedCase || selectedArticle || chatOpen
+    selectedProduct || selectedCase || selectedArticle || brochureOpen || chatOpen
   );
 
   useEffect(() => {
@@ -92,7 +98,7 @@ export default function App() {
   // Close active modal/popup/chat on Escape key and lock background scrolling for modals
   useEffect(() => {
     const isModalOpen = Boolean(
-      selectedProduct || selectedCase || selectedArticle || enquiryOpen
+      selectedProduct || selectedCase || selectedArticle || brochureOpen || enquiryOpen
     );
     if (!isModalOpen && !chatOpen) return;
 
@@ -106,6 +112,7 @@ export default function App() {
         setSelectedProduct(null);
         setSelectedCase(null);
         setSelectedArticle(null);
+        setBrochureOpen(false);
         if (enquiryOpen) {
           setEnquiryOpen(false);
           try {
@@ -125,7 +132,7 @@ export default function App() {
       }
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selectedProduct, selectedCase, selectedArticle, enquiryOpen, chatOpen]);
+  }, [selectedProduct, selectedCase, selectedArticle, brochureOpen, enquiryOpen, chatOpen]);
 
   const handleCloseEnquiry = useCallback(() => {
     setEnquiryOpen(false);
@@ -138,7 +145,18 @@ export default function App() {
 
   const handleOpenEnquiry = useCallback(() => {
     setChatOpen(false);
+    setBrochureOpen(false);
     setEnquiryOpen(true);
+  }, []);
+
+  const handleOpenBrochure = useCallback(() => {
+    setChatOpen(false);
+    setEnquiryOpen(false);
+    setBrochureOpen(true);
+  }, []);
+
+  const handleCloseBrochure = useCallback(() => {
+    setBrochureOpen(false);
   }, []);
 
   const handleRequestSimilar = useCallback((sector: string, title: string) => {
@@ -160,6 +178,21 @@ export default function App() {
     }, 50);
   }, []);
 
+  const handleRequestCalculatedDemo = useCallback(
+    (payload: { sector: string; focus: string; context: string; summary: string }) => {
+      setContactPrefill({
+        sector: payload.sector,
+        focus: payload.focus,
+        context: payload.context,
+        customMessage: payload.summary,
+      });
+      setTimeout(() => {
+        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    },
+    []
+  );
+
   const handleClearPrefill = useCallback(() => {
     setContactPrefill(null);
   }, []);
@@ -172,13 +205,20 @@ export default function App() {
     <div className="min-h-screen bg-[#F4F5F7] text-[#111318] dark:bg-[#0E0F12] dark:text-[#F3F4F6] transition-colors duration-200">
       <Navbar />
       <main>
-        <Hero theme={theme} onThemeChange={setTheme} />
+        <Hero
+          theme={theme}
+          onThemeChange={setTheme}
+          onOpenBrochure={handleOpenBrochure}
+        />
         <Capabilities />
+        <HilPipelineDiagram />
         <ProductsSection
           selectedProduct={selectedProduct}
           onSelectProduct={setSelectedProduct}
           onRequestDemo={handleRequestProductDemo}
+          onOpenBrochure={handleOpenBrochure}
         />
+        <SavingsCalculator onRequestDemoWithSummary={handleRequestCalculatedDemo} />
         <CaseStudies
           selectedCase={selectedCase}
           onSelectCase={setSelectedCase}
@@ -186,6 +226,7 @@ export default function App() {
         />
         <Testimonials />
         <FounderProfile />
+        <InternshipSection />
         <BlogSection
           selectedArticle={selectedArticle}
           onSelectArticle={setSelectedArticle}
@@ -196,14 +237,20 @@ export default function App() {
           onClearPrefill={handleClearPrefill}
         />
       </main>
-      <Footer theme={theme} onToggleTheme={handleToggleTheme} />
+      <Footer
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onOpenBrochure={handleOpenBrochure}
+      />
 
+      <BrochureModal open={brochureOpen} onClose={handleCloseBrochure} />
       <EnquiryPopup open={enquiryOpen} onClose={handleCloseEnquiry} />
       <ChatbotWidget
         open={chatOpen}
         onToggle={setChatOpen}
         onOpenProduct={setSelectedProduct}
         onOpenEnquiry={handleOpenEnquiry}
+        onOpenBrochure={handleOpenBrochure}
       />
     </div>
   );

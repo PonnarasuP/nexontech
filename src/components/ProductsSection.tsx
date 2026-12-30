@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  FileText,
   MessageCircle,
   Search,
   X,
@@ -25,12 +26,14 @@ interface ProductsSectionProps {
   selectedProduct: ProductSample | null;
   onSelectProduct: (product: ProductSample | null) => void;
   onRequestDemo: (product: ProductSample) => void;
+  onOpenBrochure: () => void;
 }
 
 export function ProductsSection({
   selectedProduct,
   onSelectProduct,
   onRequestDemo,
+  onOpenBrochure,
 }: ProductsSectionProps) {
   const [category, setCategory] = useState<FilterProductCategory>('All');
   const [query, setQuery] = useState('');
@@ -199,9 +202,19 @@ export function ProductsSection({
           </div>
         )}
 
-        <p className="mt-8 text-xs text-[#525866] dark:text-[#9CA3AF]">
-          Pricing and rollout timelines depend on your workflow size, integrations, and on-site hardware setup. Ask for a free demo via WhatsApp or the contact form for a tailored walkthrough and quote.
-        </p>
+        <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-xs text-[#525866] dark:text-[#9CA3AF] max-w-2xl">
+            Pricing and rollout timelines depend on your workflow size, integrations, and on-site hardware setup. Ask for a free demo via WhatsApp or the contact form for a tailored walkthrough and quote.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenBrochure}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#FFFFFF] dark:bg-[#15171C] text-[#111318] dark:text-[#F3F4F6] hover:border-[#2D7A00] dark:hover:border-[#A3FF12] transition-colors self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#2D7A00] dark:text-[#A3FF12]" aria-hidden="true" />
+            Download Company Brochure
+          </button>
+        </div>
       </div>
 
       {/* Product Sample Detail Modal */}

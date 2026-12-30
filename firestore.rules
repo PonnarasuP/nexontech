@@ -1,0 +1,232 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared hardened helper primitives ----
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Strictly verified site owner account (never trusts unverified email claims)
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'nexontech.solution@gmail.com';
+    }
+
+    // Validation blueprint synced verbatim with firebase-blueprint.json (Enquiry)
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'refCode',
+          'name',
+          'contact',
+          'company',
+          'sector',
+          'focus',
+          'message',
+          'source',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'refCode',
+          'name',
+          'contact',
+          'company',
+          'sector',
+          'focus',
+          'message',
+          'source',
+          'status',
+          'createdAt'
+        ])
+        && data.refCode is string
+        && data.refCode.size() >= 9
+        && data.refCode.size() <= 16
+        && data.refCode.matches('^NT-[0-9]{6}$')
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 120
+        && data.contact is string
+        && data.contact.size() >= 5
+        && data.contact.size() <= 160
+        && data.company is string
+        && data.company.size() >= 2
+        && data.company.size() <= 160
+        && data.sector is string
+        && data.sector.size() >= 2
+        && data.sector.size() <= 80
+        && data.focus is string
+        && data.focus.size() >= 2
+        && data.focus.size() <= 120
+        && data.message is string
+        && data.message.size() >= 8
+        && data.message.size() <= 2000
+        && data.source is string
+        && data.source in ['contact_form', 'enquiry_popup']
+        && data.status is string
+        && data.status in ['new', 'reviewed', 'contacted', 'closed']
+        && data.createdAt is timestamp;
+    }
+
+    // Validation blueprint synced verbatim with firebase-blueprint.json (InternshipApplication)
+    function isValidInternshipApplication(data) {
+      return data.keys().hasAll([
+          'refCode',
+          'fullName',
+          'email',
+          'phone',
+          'college',
+          'degree',
+          'graduationYear',
+          'track',
+          'skills',
+          'interviewWindow',
+          'portfolioUrl',
+          'note',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'refCode',
+          'fullName',
+          'email',
+          'phone',
+          'college',
+          'degree',
+          'graduationYear',
+          'track',
+          'skills',
+          'interviewWindow',
+          'portfolioUrl',
+          'note',
+          'status',
+          'createdAt'
+        ])
+        && data.refCode is string
+        && data.refCode.size() >= 10
+        && data.refCode.size() <= 16
+        && data.refCode.matches('^INT-[0-9]{6}$')
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.phone is string
+        && data.phone.size() >= 8
+        && data.phone.size() <= 24
+        && data.college is string
+        && data.college.size() >= 2
+        && data.college.size() <= 160
+        && data.degree is string
+        && data.degree.size() >= 2
+        && data.degree.size() <= 80
+        && data.graduationYear is string
+        && data.graduationYear.size() == 4
+        && data.graduationYear.matches('^20[2-3][0-9]$')
+        && data.track is string
+        && data.track in [
+          'Embedded SW & HIL/SIL Testing',
+          'Python & Test Frameworks',
+          'Excel & Web Workflow Automation',
+          'Display & Signal Monitoring'
+        ]
+        && data.skills is string
+        && data.skills.size() >= 2
+        && data.skills.size() <= 400
+        && data.interviewWindow is string
+        && data.interviewWindow.size() >= 2
+        && data.interviewWindow.size() <= 80
+        && data.portfolioUrl is string
+        && data.portfolioUrl.size() <= 300
+        && data.note is string
+        && data.note.size() <= 1000
+        && data.status is string
+        && data.status in ['registered', 'interview_scheduled', 'interviewed', 'selected', 'closed']
+        && data.createdAt is timestamp;
+    }
+
+    // Public write-only lead intake; PII strictly isolated to verified site owner
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin()
+        && resource.data.status in ['new', 'reviewed', 'contacted', 'closed'];
+
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(enquiryId)
+        && isAdmin()
+        && isValidEnquiry(incoming())
+        && existing().status != 'closed'
+        && incoming().refCode == existing().refCode
+        && incoming().name == existing().name
+        && incoming().contact == existing().contact
+        && incoming().company == existing().company
+        && incoming().sector == existing().sector
+        && incoming().focus == existing().focus
+        && incoming().message == existing().message
+        && incoming().source == existing().source
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Public write-only student internship registration; PII strictly isolated to verified site owner
+    match /internships/{applicationId} {
+      allow get: if isValidId(applicationId) && isAdmin();
+      allow list: if isAdmin()
+        && resource.data.status in ['registered', 'interview_scheduled', 'interviewed', 'selected', 'closed'];
+
+      allow create: if isValidId(applicationId)
+        && isValidInternshipApplication(incoming())
+        && incoming().status == 'registered'
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(applicationId)
+        && isAdmin()
+        && isValidInternshipApplication(incoming())
+        && existing().status != 'closed'
+        && incoming().refCode == existing().refCode
+        && incoming().fullName == existing().fullName
+        && incoming().email == existing().email
+        && incoming().phone == existing().phone
+        && incoming().college == existing().college
+        && incoming().degree == existing().degree
+        && incoming().graduationYear == existing().graduationYear
+        && incoming().track == existing().track
+        && incoming().skills == existing().skills
+        && incoming().interviewWindow == existing().interviewWindow
+        && incoming().portfolioUrl == existing().portfolioUrl
+        && incoming().note == existing().note
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+  }
+}

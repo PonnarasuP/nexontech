@@ -1,4 +1,4 @@
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, FileText, Moon, Sun } from 'lucide-react';
 import { HERO_MEDIA, PROOF_METRICS } from '../data/content';
 import { ResilientImage } from './ResilientImage';
 import { CountUp, Reveal } from './Motion';
@@ -6,9 +6,10 @@ import { CountUp, Reveal } from './Motion';
 interface HeroProps {
   theme: 'dark' | 'light';
   onThemeChange: (next: 'dark' | 'light') => void;
+  onOpenBrochure: () => void;
 }
 
-export function Hero({ theme, onThemeChange }: HeroProps) {
+export function Hero({ theme, onThemeChange, onOpenBrochure }: HeroProps) {
   return (
     <section
       id="top"
@@ -86,7 +87,7 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
 
             <div
               style={{ animationDelay: '260ms' }}
-              className="nt-hero-enter mt-9 flex flex-wrap items-center gap-5"
+              className="nt-hero-enter mt-9 flex flex-wrap items-center gap-x-5 gap-y-3"
             >
               <a
                 href="#contact"
@@ -101,6 +102,14 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
               >
                 Explore Case Studies
               </a>
+              <button
+                type="button"
+                onClick={onOpenBrochure}
+                className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#A3FF12] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <FileText className="w-4 h-4" aria-hidden="true" />
+                Brochure
+              </button>
             </div>
           </div>
 
@@ -124,7 +133,7 @@ export function Hero({ theme, onThemeChange }: HeroProps) {
                   HIL &amp; Firmware Regression Lab Engineering
                 </span>
                 <span className="font-mono tabular-nums text-[#A3FF12] shrink-0">
-                  CAN · LIN · Python
+                  CAN · LIN · SOME/IP · JTAG · SPI
                 </span>
               </div>
             </div>

@@ -109,10 +109,10 @@ export const CAPABILITIES: Capability[] = [
     title: 'Embedded SW Automation Testing',
     tagline: 'Deterministic verification from silicon bench to assembly line.',
     description:
-      'We build Hardware-in-the-Loop (HIL) and Software-in-the-Loop (SIL) validation pipelines that test firmware builds against real CAN, LIN, UART, SPI, and Ethernet traffic without manual bench babysitting.',
+      'We build Hardware-in-the-Loop (HIL) and Software-in-the-Loop (SIL) validation pipelines covering CAN, LIN, SOME/IP, RS232, JTAG, SPI, UART, Ethernet, and all embedded interfaces—without manual bench babysitting.',
     outcomes: [
-      'Unattended nightly ECU and controller firmware regression runs',
-      'Automated power-cycling, fault injection, and timing tolerance checks',
+      'Automated signal monitoring, power-cycling, fault injection, and timing checks',
+      'Display monitoring and automation for instrument clusters, HMIs, and touchscreens',
       'Traceable compliance reports formatted for ISO and plant QA audits',
     ],
     sectors: 'Manufacturing Plants · Automotive & Industrial OEMs',
@@ -123,10 +123,10 @@ export const CAPABILITIES: Capability[] = [
     title: 'Test Automation Frameworks',
     tagline: 'Maintainable architectures teams actually enjoy extending.',
     description:
-      'Replace brittle one-off scripts with layered Python, Pytest, and Robot Framework platforms featuring clean hardware abstraction, deterministic fixtures, and clear HTML/JUnit CI reporting.',
+      'Replace brittle scripts with layered Python, Pytest, Robot Framework, and web page automation platforms featuring clean hardware abstraction, deterministic fixtures, and clear HTML/JUnit CI reporting.',
     outcomes: [
-      'Plug-in instrument drivers for oscilloscopes, relays, and PLC modules',
-      'Parallel lab execution integrated with GitLab CI, Jenkins, or Azure DevOps',
+      'Plug-in drivers for CANoe, NI DAQ, oscilloscopes, relays, and PLC modules',
+      'Web page automation for dashboards, test portals, and ERP/browser workflows',
       'Zero-flakiness retry isolation and automated failure artifact capture',
     ],
     sectors: 'Enterprise QA Teams · R&D Engineering Centers',
@@ -134,14 +134,14 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     index: '03.',
-    title: 'Excel Sheet Automation',
+    title: 'Excel & Web Workflow Automation',
     tagline: 'Eliminate manual copy-paste bottlenecks across store and plant ops.',
     description:
-      'We transform fragile multi-tab spreadsheets into reliable automated reporting pipelines using Power Query, VBA, Office Scripts, and Python OpenPyXL—keeping familiar Excel workbooks intact for non-technical staff.',
+      'We transform fragile multi-tab spreadsheets and repetitive browser tasks into reliable automated pipelines using Power Query, VBA, Office Scripts, Python OpenPyXL, and headless web automation.',
     outcomes: [
       'Automated daily SKU, shrink, and POS reconciliation for multi-store supermarkets',
       'Instant BOM cost rollups, shift yield summaries, and supplier variance logs',
-      'Schema validation rules that flag corrupted vendor exports before ingestion',
+      'Schema validation rules and web portal uploads that eliminate manual errors',
     ],
     sectors: 'Supermarket Chains · Supply Chain · Plant Finance',
     span: 'normal',
@@ -153,9 +153,9 @@ export const CAPABILITIES: Capability[] = [
     description:
       'Every engagement ships with clear documentation, hands-on operator training, and source ownership so your internal engineers or regional managers can run and extend the system from day one.',
     outcomes: [
-      'Manufacturing: End-of-line flash, boundary scan, and MES traceability hooks',
+      'Manufacturing: JTAG/SPI flashing, signal & display checks, and MES traceability',
       'Supermarkets: Cold-chain Excel logs, stockout alerts, and vendor invoice matching',
-      'Enterprise: Cross-team regression standards, governance reviews, and CI gating',
+      'Enterprise: Cross-team regression standards, web portal automation, and CI gating',
     ],
     sectors: 'Enterprise · Supermarkets · Manufacturing Plants',
     span: 'wide',

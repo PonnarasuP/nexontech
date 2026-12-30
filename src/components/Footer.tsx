@@ -5,9 +5,10 @@ import { Reveal } from './Motion';
 interface FooterProps {
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  onOpenBrochure: () => void;
 }
 
-export function Footer({ theme, onToggleTheme }: FooterProps) {
+export function Footer({ theme, onToggleTheme, onOpenBrochure }: FooterProps) {
   return (
     <footer className="border-t border-[#DCDFE6] dark:border-[#222630] bg-[#F4F5F7] dark:bg-[#0E0F12] py-12">
       <Reveal className="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
@@ -32,18 +33,31 @@ export function Footer({ theme, onToggleTheme }: FooterProps) {
             <a href="#capabilities" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
               Capabilities
             </a>
+            <a href="#pipeline" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
+              HIL/SIL Pipeline
+            </a>
             <a href="#products" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
               Products
+            </a>
+            <a href="#calculator" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
+              Calculator
             </a>
             <a href="#case-studies" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
               Case Studies
             </a>
-            <a href="#testimonials" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
-              Testimonials
-            </a>
             <a href="#insights" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
               Insights
             </a>
+            <a href="#internships" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
+              Internships
+            </a>
+            <button
+              type="button"
+              onClick={onOpenBrochure}
+              className="hover:text-[#111318] dark:hover:text-[#A3FF12] transition-colors cursor-pointer"
+            >
+              Brochure
+            </button>
             <a href="#contact" className="hover:text-[#111318] dark:hover:text-[#F3F4F6] transition-colors">
               Contact
             </a>

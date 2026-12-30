@@ -154,6 +154,60 @@
   animation: ntFaqIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes ntSignalFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nt-signal-flow {
+  animation: ntSignalFlow 1.4s linear infinite;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111318 !important;
+  }
+  body > *:not(#root) {
+    display: none !important;
+  }
+  #root header,
+  #root main,
+  #root footer,
+  .nt-no-print {
+    display: none !important;
+  }
+  .nt-brochure-overlay {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+  .nt-brochure-print {
+    position: static !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111318 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .nt-brochure-print * {
+    color: #111318 !important;
+    background-color: transparent !important;
+    border-color: #d1d5db !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

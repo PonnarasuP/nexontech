@@ -1,6 +1,11 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, MessageCircle, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import {
+  ENQUIRY_LIMITS,
+  generateRefCode,
+  submitEnquiryToFirestore,
+} from '../services/enquiries';
 
 const STORAGE_KEY = 'nexontech-last-inquiry';
 
@@ -32,13 +37,15 @@ export function EnquiryPopup({ open, onClose }: EnquiryPopupProps) {
   const [topic, setTopic] = useState(ENQUIRY_TOPICS[0]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<QuickEnquiryRecord | null>(null);
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim().length < 2) {
+    if (submitting) return;
+    if (name.trim().length < ENQUIRY_LIMITS.nameMin) {
       setError('Please enter your name.');
       return;
     }
@@ -46,42 +53,65 @@ export function EnquiryPopup({ open, onClose }: EnquiryPopupProps) {
       setError('Please enter your WhatsApp number or email.');
       return;
     }
-    if (message.trim().length < 8) {
+    if (message.trim().length < ENQUIRY_LIMITS.messageMin) {
       setError('Please add a brief line about what you want to automate.');
       return;
     }
 
-    const record: QuickEnquiryRecord = {
-      id: `NT-${Date.now().toString().slice(-6)}`,
-      name: name.trim(),
-      contact: contact.trim(),
-      topic,
-      message: message.trim(),
-    };
+    setSubmitting(true);
+    setError('');
+
+    const refCode = generateRefCode();
 
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          id: record.id,
-          name: record.name,
-          email: record.contact,
-          company: 'Quick Enquiry',
-          sector: 'MSME / Enterprise',
-          focus: record.topic,
-          message: record.message,
-          submittedAt: new Date().toLocaleString(undefined, {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          }),
-        })
-      );
-    } catch {
-      // Ignore storage quota issues
-    }
+      await submitEnquiryToFirestore({
+        refCode,
+        name: name.trim(),
+        contact: contact.trim(),
+        company: 'Quick Enquiry',
+        sector: 'MSME / Enterprise',
+        focus: topic,
+        message: message.trim(),
+        source: 'enquiry_popup',
+      });
 
-    setError('');
-    setSubmitted(record);
+      const record: QuickEnquiryRecord = {
+        id: refCode,
+        name: name.trim().slice(0, ENQUIRY_LIMITS.nameMax),
+        contact: contact.trim().slice(0, ENQUIRY_LIMITS.contactMax),
+        topic,
+        message: message.trim().slice(0, ENQUIRY_LIMITS.messageMax),
+      };
+
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            id: record.id,
+            name: record.name,
+            email: record.contact,
+            company: 'Quick Enquiry',
+            sector: 'MSME / Enterprise',
+            focus: record.topic,
+            message: record.message,
+            submittedAt: new Date().toLocaleString(undefined, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+          })
+        );
+      } catch {
+        // Ignore storage quota issues
+      }
+
+      setSubmitted(record);
+    } catch {
+      setError(
+        'Could not save your enquiry right now. Please try again or contact us on WhatsApp.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleResetAndClose = () => {
@@ -147,10 +177,10 @@ export function EnquiryPopup({ open, onClose }: EnquiryPopupProps) {
                 />
                 <div>
                   <h3 className="font-display font-semibold text-lg text-[#111318] dark:text-[#F5F7FA]">
-                    Enquiry Ready ({submitted.id})
+                    Enquiry Saved ({submitted.id})
                   </h3>
                   <p className="mt-1 text-sm text-[#525866] dark:text-[#9CA3AF]">
-                    Thanks, {submitted.name}. Send it directly on WhatsApp or email to book your free demo slot.
+                    Thanks, {submitted.name}. Your request is saved securely—you can also message us directly on WhatsApp or email.
                   </p>
                 </div>
               </div>
@@ -270,10 +300,20 @@ export function EnquiryPopup({ open, onClose }: EnquiryPopupProps) {
               <div className="pt-1 flex items-center gap-3">
                 <button
                   type="submit"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] transition-all cursor-pointer"
+                  disabled={submitting}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
-                  Submit Enquiry
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      Submit Enquiry
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"

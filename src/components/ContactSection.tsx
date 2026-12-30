@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Linkedin, Mail, MessageCircle, ArrowRight } from 'lucide-react';
+import { Calendar, CheckCircle2, Linkedin, Loader2, Mail, MessageCircle, ArrowRight } from 'lucide-react';
 import { Reveal } from './Motion';
+import { DemoSlotPicker } from './DemoSlotPicker';
+import {
+  ENQUIRY_LIMITS,
+  generateRefCode,
+  submitEnquiryToFirestore,
+} from '../services/enquiries';
 
 export interface SubmittedInquiry {
   id: string;
@@ -14,7 +20,13 @@ export interface SubmittedInquiry {
 }
 
 interface ContactSectionProps {
-  prefill: { sector: string; context: string; focus?: string; isProduct?: boolean } | null;
+  prefill: {
+    sector: string;
+    context: string;
+    focus?: string;
+    isProduct?: boolean;
+    customMessage?: string;
+  } | null;
   onClearPrefill: () => void;
 }
 
@@ -41,6 +53,9 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
   const [sector, setSector] = useState(SECTORS[0]);
   const [focus, setFocus] = useState(FOCUS_AREAS[0]);
   const [message, setMessage] = useState('');
+  const [activeTab, setActiveTab] = useState<'form' | 'slot'>('form');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<SubmittedInquiry | null>(() => {
     try {
@@ -74,23 +89,26 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
     }
 
     setMessage(
-      prefill.isProduct
-        ? `Hi NexonTech, I would like to ask for a free demo of "${prefill.context}". Our requirement involves `
-        : `Interested in exploring a similar engagement to: "${prefill.context}". Our current challenge involves `
+      prefill.customMessage
+        ? prefill.customMessage
+        : prefill.isProduct
+          ? `Hi NexonTech, I would like to ask for a free demo of "${prefill.context}". Our requirement involves `
+          : `Interested in exploring a similar engagement to: "${prefill.context}". Our current challenge involves `
     );
+    setActiveTab('form');
     setSubmitted(null);
     onClearPrefill();
   }, [prefill, onClearPrefill]);
 
   const validate = () => {
     const next: Record<string, string> = {};
-    if (name.trim().length < 2) {
+    if (name.trim().length < ENQUIRY_LIMITS.nameMin) {
       next.name = 'Please enter your full name.';
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = 'Please enter a valid work email address.';
     }
-    if (company.trim().length < 2) {
+    if (company.trim().length < ENQUIRY_LIMITS.companyMin) {
       next.company = 'Please include your company or plant name.';
     }
     if (message.trim().length < 15) {
@@ -100,36 +118,60 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (submitting || !validate()) return;
 
-    const entry: SubmittedInquiry = {
-      id: `NT-${Date.now().toString().slice(-6)}`,
-      name: name.trim(),
-      email: email.trim(),
-      company: company.trim(),
-      sector,
-      focus,
-      message: message.trim(),
-      submittedAt: new Date().toLocaleString(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }),
-    };
+    setSubmitting(true);
+    setSubmitError('');
+
+    const refCode = generateRefCode();
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
-    } catch {
-      // Ignore storage quota errors
-    }
+      await submitEnquiryToFirestore({
+        refCode,
+        name: name.trim(),
+        contact: email.trim(),
+        company: company.trim(),
+        sector,
+        focus,
+        message: message.trim(),
+        source: 'contact_form',
+      });
 
-    setSubmitted(entry);
-    setName('');
-    setEmail('');
-    setCompany('');
-    setMessage('');
-    setErrors({});
+      const entry: SubmittedInquiry = {
+        id: refCode,
+        name: name.trim().slice(0, ENQUIRY_LIMITS.nameMax),
+        email: email.trim().slice(0, ENQUIRY_LIMITS.contactMax),
+        company: company.trim().slice(0, ENQUIRY_LIMITS.companyMax),
+        sector,
+        focus,
+        message: message.trim().slice(0, ENQUIRY_LIMITS.messageMax),
+        submittedAt: new Date().toLocaleString(undefined, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }),
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
+      } catch {
+        // Ignore storage quota errors
+      }
+
+      setSubmitted(entry);
+      setName('');
+      setEmail('');
+      setCompany('');
+      setMessage('');
+      setErrors({});
+    } catch {
+      setSubmitError(
+        'Could not save your enquiry right now. Please try again or reach us directly on WhatsApp (+91 99627 83386).'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleStartNew = () => {
@@ -249,10 +291,50 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
             </div>
           </Reveal>
 
-          {/* Right column: minimalist contact form */}
+          {/* Right column: inquiry form & WhatsApp demo slot picker */}
           <Reveal delay={100} className="lg:col-span-7">
             <div className="rounded-xl border border-[#DCDFE6] dark:border-[#262A33] bg-[#FFFFFF] dark:bg-[#15171C] p-6 sm:p-8 lg:p-10">
-              {submitted ? (
+              {/* Mode switcher */}
+              <div
+                role="tablist"
+                aria-label="Contact options"
+                className="flex items-center gap-1 p-1 rounded-lg border border-[#DCDFE6] dark:border-[#2A2F3A] bg-[#F4F5F7] dark:bg-[#0E0F12] mb-7"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'form'}
+                  onClick={() => setActiveTab('form')}
+                  className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'form'
+                      ? 'bg-[#FFFFFF] dark:bg-[#232732] text-[#111318] dark:text-[#F5F7FA] shadow-sm'
+                      : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6]'
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Send Enquiry
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'slot'}
+                  onClick={() => setActiveTab('slot')}
+                  className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'slot'
+                      ? 'bg-[#111318] dark:bg-[#A3FF12] text-[#FFFFFF] dark:text-[#0B0C0F] shadow-sm'
+                      : 'text-[#525866] dark:text-[#9CA3AF] hover:text-[#111318] dark:hover:text-[#F3F4F6]'
+                  }`}
+                >
+                  <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Book WhatsApp Demo Slot
+                </button>
+              </div>
+
+              {activeTab === 'slot' ? (
+                <div className="nt-card-enter">
+                  <DemoSlotPicker />
+                </div>
+              ) : submitted ? (
                 <div className="nt-card-enter space-y-6">
                   <div className="flex items-start gap-3">
                     <CheckCircle2
@@ -264,11 +346,11 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
                         Inquiry Saved &amp; Ready
                       </h3>
                       <p className="mt-1.5 text-sm text-[#525866] dark:text-[#9CA3AF]">
-                        Thank you, {submitted.name}. Your brief has been recorded locally as reference{' '}
+                        Thank you, {submitted.name}. Your enquiry has been saved securely with reference{' '}
                         <span className="font-mono text-[#111318] dark:text-[#F3F4F6]">
                           {submitted.id}
                         </span>
-                        . You can also send it straight to our inbox below.
+                        . You can also send it directly on WhatsApp or email below.
                       </p>
                     </div>
                   </div>
@@ -471,16 +553,32 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
                     )}
                   </div>
 
+                  {submitError && (
+                    <p className="text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]">
+                      {submitError}
+                    </p>
+                  )}
+
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                     <span className="text-xs text-[#525866] dark:text-[#9CA3AF]">
                       Typical response within 1 business day.
                     </span>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] transition-all cursor-pointer"
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
                     >
-                      Submit Inquiry
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      {submitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          Saving Inquiry...
+                        </>
+                      ) : (
+                        <>
+                          Submit Inquiry
+                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>

@@ -20,6 +20,7 @@ interface ChatbotWidgetProps {
   onToggle: (next: boolean) => void;
   onOpenProduct: (product: ProductSample) => void;
   onOpenEnquiry: () => void;
+  onOpenBrochure: () => void;
 }
 
 const CHAT_STORAGE_KEY = 'nexontech-chat-history';
@@ -29,6 +30,7 @@ export function ChatbotWidget({
   onToggle,
   onOpenProduct,
   onOpenEnquiry,
+  onOpenBrochure,
 }: ChatbotWidgetProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
@@ -106,6 +108,11 @@ export function ChatbotWidget({
     if (action.type === 'enquiry') {
       onToggle(false);
       onOpenEnquiry();
+      return;
+    }
+    if (action.type === 'brochure') {
+      onToggle(false);
+      onOpenBrochure();
       return;
     }
     if (action.type === 'product') {
