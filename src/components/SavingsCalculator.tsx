@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Calculator, MessageCircle } from 'lucide-react';
 import { Reveal } from './Motion';
+import { trackEvent } from '../utils/analytics';
 
 interface WorkflowPreset {
   id: string;
@@ -382,14 +383,18 @@ export function SavingsCalculator({
                 <div className="space-y-3">
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      trackEvent('calculator_demo_requested', {
+                        workflow: preset.id,
+                        hours_saved_monthly: results.savedMonthly,
+                      });
                       onRequestDemoWithSummary({
                         sector: preset.contactSector,
                         focus: preset.contactFocus,
                         context: preset.label,
                         summary: demoMessage,
-                      })
-                    }
+                      });
+                    }}
                     className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] transition-all cursor-pointer"
                   >
                     Ask for Free Demo

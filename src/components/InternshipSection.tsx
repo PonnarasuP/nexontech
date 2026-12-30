@@ -16,6 +16,7 @@ import {
   submitInternshipToFirestore,
   type InternshipTrack,
 } from '../services/internships';
+import { trackEvent } from '../utils/analytics';
 
 interface RegisteredStudent {
   refCode: string;
@@ -155,6 +156,11 @@ export function InternshipSection() {
       } catch {
         // Ignore storage errors
       }
+
+      trackEvent('internship_registered', {
+        track,
+        graduation_year: graduationYear,
+      });
 
       setRegistered(summary);
       setFullName('');

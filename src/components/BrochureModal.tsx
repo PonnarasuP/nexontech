@@ -1,6 +1,7 @@
 import { Download, Linkedin, Mail, MapPin, MessageCircle, Printer, X } from 'lucide-react';
 import { CAPABILITIES, PRODUCTS, PROOF_METRICS, type ProductCategory } from '../data/content';
 import { BrandLogo } from './BrandLogo';
+import { trackEvent } from '../utils/analytics';
 
 interface BrochureModalProps {
   open: boolean;
@@ -135,10 +136,12 @@ export function BrochureModal({ open, onClose }: BrochureModalProps) {
   if (!open) return null;
 
   const handlePrint = () => {
+    trackEvent('brochure_printed');
     window.print();
   };
 
   const handleDownloadHtml = () => {
+    trackEvent('brochure_downloaded');
     const html = buildDownloadableHtml();
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);

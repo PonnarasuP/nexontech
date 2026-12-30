@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Calendar, Clock, MessageCircle } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 
 const TIME_WINDOWS = [
   '10:00 AM – 11:00 AM IST',
@@ -198,6 +199,12 @@ export function DemoSlotPicker() {
           href={`https://wa.me/919962783386?text=${encodeURIComponent(whatsappText)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() =>
+            trackEvent('demo_slot_clicked', {
+              topic,
+              slot: selectedSlot,
+            })
+          }
           className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-md bg-[#A3FF12] text-[#0B0C0F] hover:bg-[#B4FF3D] active:scale-[0.98] transition-all"
         >
           <MessageCircle className="w-4 h-4" aria-hidden="true" />

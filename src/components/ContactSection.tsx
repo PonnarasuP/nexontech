@@ -7,6 +7,7 @@ import {
   generateRefCode,
   submitEnquiryToFirestore,
 } from '../services/enquiries';
+import { trackEvent } from '../utils/analytics';
 
 export interface SubmittedInquiry {
   id: string;
@@ -158,6 +159,12 @@ export function ContactSection({ prefill, onClearPrefill }: ContactSectionProps)
       } catch {
         // Ignore storage quota errors
       }
+
+      trackEvent('enquiry_submitted', {
+        source: 'contact_form',
+        sector,
+        focus,
+      });
 
       setSubmitted(entry);
       setName('');

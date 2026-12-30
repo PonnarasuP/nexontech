@@ -6,6 +6,7 @@ import {
   generateRefCode,
   submitEnquiryToFirestore,
 } from '../services/enquiries';
+import { trackEvent } from '../utils/analytics';
 
 const STORAGE_KEY = 'nexontech-last-inquiry';
 
@@ -103,6 +104,11 @@ export function EnquiryPopup({ open, onClose }: EnquiryPopupProps) {
       } catch {
         // Ignore storage quota issues
       }
+
+      trackEvent('enquiry_submitted', {
+        source: 'enquiry_popup',
+        focus: topic,
+      });
 
       setSubmitted(record);
     } catch {

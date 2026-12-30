@@ -5,6 +5,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
+import { isNewYearSeasonActive, NewYearBanner } from './components/NewYearBanner';
+import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { Hero } from './components/Hero';
 import { Capabilities } from './components/Capabilities';
 import { HilPipelineDiagram } from './components/HilPipelineDiagram';
@@ -21,6 +23,7 @@ import { Footer } from './components/Footer';
 import { EnquiryPopup } from './components/EnquiryPopup';
 import { ChatbotWidget } from './components/ChatbotWidget';
 import { BrochureModal } from './components/BrochureModal';
+import { trackEvent } from './utils/analytics';
 import type { BlogArticle, CaseStudy, ProductSample } from './data/content';
 
 type Theme = 'dark' | 'light';
@@ -40,6 +43,7 @@ export default function App() {
   const [selectedCase, setSelectedCase] = useState<CaseStudy | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<BlogArticle | null>(null);
   const [brochureOpen, setBrochureOpen] = useState(false);
+  const [showNewYear, setShowNewYear] = useState<boolean>(() => isNewYearSeasonActive());
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [contactPrefill, setContactPrefill] = useState<{
@@ -153,6 +157,7 @@ export default function App() {
     setChatOpen(false);
     setEnquiryOpen(false);
     setBrochureOpen(true);
+    trackEvent('brochure_opened');
   }, []);
 
   const handleCloseBrochure = useCallback(() => {
@@ -197,12 +202,18 @@ export default function App() {
     setContactPrefill(null);
   }, []);
 
+  const handleDismissNewYear = useCallback(() => {
+    setShowNewYear(false);
+  }, []);
+
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#111318] dark:bg-[#0E0F12] dark:text-[#F3F4F6] transition-colors duration-200">
+      <SnowfallOverlay active={showNewYear} theme={theme} />
+      <NewYearBanner visible={showNewYear} onDismiss={handleDismissNewYear} />
       <Navbar />
       <main>
         <Hero

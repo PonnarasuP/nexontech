@@ -167,6 +167,32 @@
   animation: ntSignalFlow 1.4s linear infinite;
 }
 
+@keyframes ntLightTwinkle {
+  0%, 100% {
+    opacity: 0.96;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes ntLightGlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.08;
+  }
+}
+
+.nt-light-bulb {
+  animation: ntLightTwinkle 3s ease-in-out infinite;
+}
+
+.nt-light-glow {
+  animation: ntLightGlow 3s ease-in-out infinite;
+}
+
 @media print {
   body {
     background: #ffffff !important;
